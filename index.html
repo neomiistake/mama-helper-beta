@@ -285,7 +285,7 @@ function normPlace(p) {
 function placeShort(n) { return n.length > 2 ? n.replace(/[縣市鎮鄉區]$/, '') : n; }
 var DEFAULT_FAVS = ['雞蛋', '牛奶', '豆腐', '青菜', '衛生紙', '洗衣精'];
 var FS = [18, 21, 24];
-var BUILD = 'beta', VERSION = '2026-12-16';           // 打包時換成 live（正式）或 beta（測試）
+var BUILD = 'beta', VERSION = '2026-12-17';           // 打包時換成 live（正式）或 beta（測試）
 var IS_LIVE = BUILD === 'live', SUF = BUILD === 'beta' ? '.beta' : '';
 var KEY = 'mama' + SUF + '.v1';
 var VERSION_TEXT = (VERSION.charAt(0) === '_' ? '' : VERSION) + (IS_LIVE ? '（正式版）' : BUILD === 'beta' ? '（測試版）' : '試用版');
@@ -702,7 +702,6 @@ PAGES.home = function () {
       el('button', { class: 'rm', text: '不用', onclick: function () { S.hideInstall = true; save(); go(); } })));
   }
 
-  var bkBox = el('div', { class: 'bkbox' }); view.appendChild(bkBox); paintBackupCard(bkBox);
   if (S.weather) { var wxBox = el('div', { class: 'wxbox' }); view.appendChild(wxBox); paintWx(wxBox); }
   var tList = tile('#list', 't-list wide', 'list', '買東西');
   var tMoney = tile('#money', 't-money', 'money', '記帳');
@@ -1347,25 +1346,6 @@ function downloadBackup(text, name, done) {
   var a = el('a', { href: URL.createObjectURL(blob), download: name });
   document.body.appendChild(a); a.click(); a.remove();
   markBackedUp(); toast('備份檔已存到「下載」資料夾'); if (done) done();
-}
-// 首頁：每週最多提醒一次，只有真的有資料才出現
-function backupDue() {
-  var anchor = S.lastBackup || S.since;
-  if (daysFromToday(anchor) > -7) return false;
-  if (S.bkSnooze && daysFromToday(S.bkSnooze) > -3) return false;
-  return true;
-}
-function paintBackupCard(box) {
-  if (!backupDue()) return;
-  var has = S.items.length || S.spends.length;
-  (has ? Promise.resolve(true) : dmAll().then(function (a) { return a.length > 0; })).catch(function () { return false; }).then(function (yes) {
-    if (!yes || !box.isConnected) return;
-    var msg = S.lastBackup ? '一個禮拜沒備份了，存一份嗎？' : '資料只在這支手機裡，存一份備份嗎？';
-    box.appendChild(el('div', { class: 'card install bk' },
-      el('p', { text: msg }),
-      el('button', { class: 'btn', text: '備份', onclick: function () { doBackup(function () { box.textContent = ''; }); } }),
-      el('button', { class: 'rm', text: '之後', onclick: function () { S.bkSnooze = ymd(new Date()); save(); box.textContent = ''; } })));
-  });
 }
 PAGES.setup = function () {
   var nameIn = el('input', { type: 'text', id: 'sName', value: S.name, autocomplete: 'off' });

@@ -1,5 +1,5 @@
 // 離線快取：正式版：先拿手機裡存好的版本秒開，背景檢查新版（下次開啟用新版）；測試版：有網路就拿最新
-var V = 'mamabeta-2026-12-16';
+var V = 'mamabeta-2026-12-17';
 var PFX = 'mamabeta-';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
